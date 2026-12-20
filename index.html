@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>스파르타 길드 포털 로그인</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 36px 24px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+    h1 {
+      font-size: 24px;
+      font-weight: 800;
+      color: #facc15;
+      margin: 0 0 12px 0;
+    }
+    p {
+      font-size: 14px;
+      color: #cbd5e1;
+      margin: 0 0 24px 0;
+      line-height: 1.6;
+    }
+    #gBtn {
+      display: flex;
+      justify-content: center;
+      min-height: 44px;
+    }
+    .sub {
+      margin-top: 16px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>⚔️ 최강 스파르타 길드 포털</h1>
+    <p>길드원현황에 등록된 구글 계정으로 로그인하면<br>길드 포털로 자동 이동합니다.</p>
+    <div id="gBtn"></div>
+    <div class="sub" id="statusMsg">구글 로그인 버튼이 로딩 중입니다...</div>
+  </div>
+
+  <script>
+    const GOOGLE_CLIENT_ID = "여기에_클라이언트_ID_입력.apps.googleusercontent.com";
+    const GAS_WEBAPP_URL = "https://script.google.com/macros/s/여기에_웹앱_ID_입력/exec";
+
+    function onGoogleSignIn(response) {
+      const token = response && response.credential ? response.credential : "";
+      if (!token) {
+        document.getElementById("statusMsg").innerText = "로그인 토큰을 받지 못했습니다. 다시 시도해 주세요.";
+        return;
+      }
+      document.getElementById("statusMsg").innerText = "인증 성공! 길드 포털로 이동 중...";
+      window.location.href = GAS_WEBAPP_URL + "?token=" + encodeURIComponent(token);
+    }
+
+    window.addEventListener("load", () => {
+      if (!window.google || !google.accounts || !google.accounts.id) {
+        document.getElementById("statusMsg").innerText = "구글 로그인 모듈을 불러오지 못했습니다. 새로고침해 주세요.";
+        return;
+      }
+      google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: onGoogleSignIn,
+        auto_select: false
+      });
+      google.accounts.id.renderButton(document.getElementById("gBtn"), {
+        theme: "filled_blue",
+        size: "large",
+        text: "signin_with",
+        shape: "rectangular",
+        locale: "ko",
+        width: 240
+      });
+      document.getElementById("statusMsg").innerText = "외부 브라우저(크롬/삼성 인터넷/사파리)에서 이용해 주세요.";
+    });
+  </script>
+</body>
+</html>
